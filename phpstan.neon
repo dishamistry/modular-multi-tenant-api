@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+rules:
+    - Tests\Architecture\Larastan\RestrictedHelpersRule
+
+parameters:
+    level: 8
+    paths:
+        - app/
+        - tests/Architecture/
+    noEnvCallsOutsideOfConfig: true
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - identifier: missingType.iterableValue
