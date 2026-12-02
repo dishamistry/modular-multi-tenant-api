@@ -8,6 +8,8 @@ use App\Http\Middleware\ApiVersioningMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use App\Http\Middleware\EnforceJsonResponseMiddleware;
+use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -25,5 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // An unknown tenant domain is a "not found", not a server error.
+        $exceptions->map(
+            TenantCouldNotBeIdentifiedException::class,
+            fn (TenantCouldNotBeIdentifiedException $exception) => new NotFoundHttpException('Tenant not found.', $exception),
         );
     })->create();
