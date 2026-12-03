@@ -22,7 +22,7 @@ class TenancyTest extends TestCase
         // still runs even if our clean-up throws.
         try {
             tenancy()->end();
-            Tenant::all()->each(fn (Tenant $tenant) => $tenant->delete());
+            Tenant::with('domains')->get()->each(fn (Tenant $tenant) => $tenant->delete());
         } finally {
             parent::tearDown();
         }
@@ -52,6 +52,18 @@ class TenancyTest extends TestCase
         $tenant->delete();
 
         $this->assertFileDoesNotExist($databasePath);
+    }
+
+    public function test_deleting_a_tenant_with_several_domains_deletes_them_without_lazy_loading(): void
+    {
+        $tenant = Tenant::create(['name' => 'Acme Furniture']);
+        $tenant->domains()->create(['domain' => 'acme-furniture.localhost']);
+        $tenant->domains()->create(['domain' => 'acme.localhost']);
+
+        // Fetch fresh, as a real request would; strict mode throws on any lazy load.
+        Tenant::findOrFail($tenant->getTenantKey())->delete();
+
+        $this->assertDatabaseCount('domains', 0);
     }
 
     public function test_tenant_is_identified_from_the_request_domain(): void

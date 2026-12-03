@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
+/**
+ * Seeds the central database.
+ *
+ * Note: this seeder must NOT use the WithoutModelEvents trait. Creating a
+ * tenant relies on model events: one generates the tenant's UUID, and
+ * TenantCreated triggers creating and migrating the tenant's database.
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            DemoTenantSeeder::class,
         ]);
     }
 }

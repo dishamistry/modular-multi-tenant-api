@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Stancl\Tenancy\Tenancy;
 use Illuminate\Support\Str;
+use Stancl\Tenancy\Database\Models\Domain;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Stancl\Tenancy\Database\Concerns\HasDomains;
 use Stancl\Tenancy\Database\Concerns\HasDatabase;
 use Stancl\Tenancy\Database\Models\Tenant as BaseTenant;
@@ -33,6 +36,14 @@ final class Tenant extends BaseTenant implements TenantWithDatabase
             'name',
             'slug',
         ];
+    }
+
+    /**
+     * @return HasMany<Domain, $this>
+     */
+    public function domains(): HasMany
+    {
+        return $this->hasMany(Domain::class, Tenancy::tenantKeyColumn())->chaperone('tenant');
     }
 
     protected static function booted(): void

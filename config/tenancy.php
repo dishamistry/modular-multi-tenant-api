@@ -150,7 +150,10 @@ return [
          */
         'resolvers' => [
             Resolvers\DomainTenantResolver::class => [
-                'cache' => true,
+                // Off: caching stores a serialised Tenant model, and Laravel 13 refuses to
+                // unserialise classes from the cache (cache.serializable_classes = false).
+                // The lookup is one indexed query on domains.domain, so it's cheap anyway.
+                'cache' => false,
                 'cache_ttl' => 3600, // seconds
                 'cache_store' => null, // null = default
             ],
@@ -508,7 +511,10 @@ return [
      */
     'migration_parameters' => [
         '--force' => true, // This needs to be true to run migrations in production.
-        '--path' => [database_path('migrations/tenant')],
+        '--path' => [
+            database_path('migrations/tenant'),
+            base_path('modules/*/database/migrations/tenant'),
+        ],
         '--schema-path' => database_path('schema/tenant-schema.dump'),
         '--realpath' => true,
     ],

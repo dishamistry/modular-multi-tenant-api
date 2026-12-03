@@ -23,6 +23,8 @@ When a request comes in, the subdomain is matched to a tenant. Laravel then swit
 - **JSON-only API.** Every response is JSON, including errors and 404s.
 - **API versioning.** URLs look like `/api/v1/...`. Every response has `X-Api-Version` and `X-Api-Version-Status` headers. Versions are listed in `config/api.php`. If you give a version a sunset date, it shows as `deprecated` 30 days before that date and returns `410 Gone` after it.
 - **Multi-tenancy.** Creating a tenant creates and migrates its database automatically. Unknown subdomains return 404. Log entries include the tenant's ID.
+- **Modules.** Each feature lives in its own folder under `modules/`, with its own models, routes, migrations and tests (using [nwidart/laravel-modules](https://laravelmodules.com)). A module's `routes/v1.php` is served at `/api/v1/{module}`, on tenant domains only.
+- **Public IDs.** Records keep an integer `id` inside the database, but the API only shows a time-ordered UUID called `ref`, so IDs can't be guessed.
 - **Quality checks.** Pint for formatting and Larastan at level 8. There's also a custom PHPStan rule that blocks global helpers like `config()` and `request()` in app code, so dependencies stay visible.
 
 ## Getting started
@@ -31,18 +33,20 @@ When a request comes in, the subdomain is matched to a tenant. Laravel then swit
 composer install
 cp .env.example .env
 php artisan key:generate
-php artisan migrate
+php artisan migrate --seed
 php artisan serve
 ```
 
-Create a tenant using `php artisan tinker`:
+The seeder creates two demo tenants, **Acme Furniture** and **Globex Software**, each with its own database. Open `http://acme-furniture.localhost:8000/api/v1/tenant`. Any `*.localhost` address points to your own machine, so you don't need to edit your hosts file.
+
+To create another tenant, use `php artisan tinker`:
 
 ```php
-$tenant = App\Models\Tenant::create(['name' => 'Acme Furniture']);
-$tenant->domains()->create(['domain' => 'acme-furniture.localhost']);
+$tenant = App\Models\Tenant::create(['name' => 'Initech']);
+$tenant->domains()->create(['domain' => 'initech.localhost']);
 ```
 
-Then open `http://acme-furniture.localhost:8000/api/v1/tenant`. Any `*.localhost` address points to your own machine, so you don't need to edit your hosts file.
+To add a module, run `php artisan module:make Name`. Then make its `RouteServiceProvider` extend `App\Support\Modules\ModuleRouteServiceProvider`, and run `composer dump-autoload`.
 
 ## Useful commands
 
@@ -58,3 +62,4 @@ Then open `http://acme-furniture.localhost:8000/api/v1/tenant`. Any `*.localhost
 |---|---|---|---|
 | GET | `/api/v1` | central | Hello world / version check |
 | GET | `/api/v1/tenant` | tenant | The current tenant |
+| GET | `/api/v1/accounts/ping` | tenant | Placeholder for the Accounts module |

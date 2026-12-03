@@ -8,7 +8,11 @@ parameters:
     level: 8
     paths:
         - app/
+        - modules/
         - tests/Architecture/
+    excludePaths:
+        - modules/*/database/*
+        - modules/*/tests/*
     noEnvCallsOutsideOfConfig: true
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
